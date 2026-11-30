@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Terminal from '$lib/components/Terminal.svelte';
-	import BenchmarkCard from '$lib/components/BenchmarkCard.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
 	import CodeBlock from '$lib/components/CodeBlock.svelte';
+	import DashboardShowcase from '$lib/components/DashboardShowcase.svelte';
+	import { isPublished } from '$lib/posts';
 
 	let oxfileTab: 'toml' | 'json' = 'toml';
 
@@ -57,305 +57,360 @@ PYTHONUNBUFFERED = "1"`;
   ]
 }`;
 
+	const notifyToml = `# ~/.local/share/oxmgr/notify.toml
+host = "prod-eu-1"
+dashboard_url = "https://ops.example.com"
+
+[[channel]]
+name = "ops"
+type = "slack"
+url = "https://hooks.slack.com/services/..."
+
+[[channel]]
+name = "on-call phone"
+type = "ntfy"
+url = "https://ntfy.sh/my-private-topic"
+processes = ["api-*", "payments-*"]`;
+
+	const jobToml = `[[apps]]
+name = "nightly-backup"
+command = "./scripts/backup.sh"
+schedule = "0 3 * * *"   # every day at 03:00 UTC`;
+
+	const channels = ['Slack', 'Discord', 'Telegram', 'ntfy', 'Webhooks'];
+
 	const features = [
-		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h14M3 10h14M3 15h10" stroke-linecap="round"/></svg>`,
-			title: 'Language-agnostic',
-			desc: 'Run any executable — Node.js, Python, Go, Rust, shell scripts, compiled binaries. If it runs in a terminal, oxmgr can manage it.'
-		},
-		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h12v3H4zM4 9.5h12v3H4zM4 15h7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="15.5" r="2" /><path d="M14.5 13.5v1M14.5 17.5v-1M12.5 15.5h1M16.5 15.5h-1" stroke-linecap="round"/></svg>`,
-			title: 'Declarative oxfile.toml',
-			desc: 'Define all processes in a single TOML file. oxmgr apply is fully idempotent — run it in CI, on deploy, or locally without side effects.'
-		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3v3M10 14v3M3 10h3M14 10h3" stroke-linecap="round"/><circle cx="10" cy="10" r="3"/><path d="M5.1 5.1l2.1 2.1M12.8 12.8l2.1 2.1M14.9 5.1l-2.1 2.1M7.2 12.8l-2.1 2.1" stroke-linecap="round"/></svg>`,
 			title: 'Health checks + auto-restart',
-			desc: 'Configure a health command per process. oxmgr polls it and restarts the process automatically when it fails, with configurable backoff.'
+			desc: 'A health command per process; failing checks restart it, with backoff.'
 		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2L2 7v6l8 5 8-5V7L10 2z" stroke-linejoin="round"/><path d="M10 2v13M2 7l8 5 8-5" stroke-linejoin="round"/></svg>`,
 			title: 'Crash-loop protection',
-			desc: 'Set max_restarts to halt a runaway process after N consecutive failures. Prevents a broken deploy from consuming all system resources.'
+			desc: 'Stops a broken deploy after N fast crashes instead of burning the CPU.'
 		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 			title: 'Resource limits',
-			desc: 'Cap CPU and memory per process via cgroup v2 on Linux. Keep a runaway worker from taking down your entire node.'
-		},
-		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="1.5"/><path d="M5.5 8L8 10.5 5.5 13M9.5 13h5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-			title: 'Built-in terminal UI',
-			desc: 'Run oxmgr ui for an interactive dashboard showing all processes, their status, resource usage, and live logs in a single terminal view.'
-		},
-		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3H4a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-3M7 3l6 0M7 3v14" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8l4-4M16 8V4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-			title: 'PM2 compatibility',
-			desc: 'Drop in an ecosystem.config.json and it works. No rewriting configs to migrate — oxmgr reads PM2 ecosystem files natively.'
+			desc: 'Memory and CPU caps per process, enforced with cgroup v2 on Linux.'
 		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M7 5h6M5 7v5.5a2.5 2.5 0 002.5 2.5h5a2.5 2.5 0 002.5-2.5V7" stroke-linecap="round"/></svg>`,
 			title: 'Git + webhook deploys',
-			desc: 'Connect a process to a git repo. oxmgr pull fetches and reloads only when the commit changed. Trigger it via webhook from GitHub Actions or any CI.'
+			desc: 'oxmgr pull reloads only when the commit changed. Trigger it from CI.'
 		},
 		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="4" height="12" rx="1"/><rect x="8" y="7" width="4" height="9" rx="1"/><rect x="13" y="2" width="4" height="14" rx="1"/></svg>`,
-			title: 'Cross-platform',
-			desc: 'Runs on Linux, macOS, and Windows. The same oxfile.toml works on your dev laptop and production server without modification.'
-		},
-		{
-			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M14.36 5.64l1.42-1.42M4.22 15.78l1.42-1.42" stroke-linecap="round"/></svg>`,
-			title: 'System service integration',
-			desc: 'Register oxmgr as a systemd service, launchd agent, or Windows Task Scheduler task. Auto-start on boot with a single command.'
+			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h12v3H4zM4 9.5h12v3H4zM4 15h7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="15.5" r="2" /><path d="M14.5 13.5v1M14.5 17.5v-1M12.5 15.5h1M16.5 15.5h-1" stroke-linecap="round"/></svg>`,
+			title: 'Declarative oxfile.toml',
+			desc: 'All processes in one file. oxmgr apply is idempotent, safe on every deploy.'
 		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="1.5"/><path d="M6 8h8M6 11.5h4" stroke-linecap="round"/><path d="M14 14l2-2-2-2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 			title: 'Container runtime mode',
-			desc: 'Use oxmgr runtime as your Docker or Kubernetes entrypoint — no daemon, foreground process, logs to stdout/stderr. Drop-in replacement for pm2-runtime.'
+			desc: 'oxmgr runtime as a Docker entrypoint: foreground, logs to stdout.'
 		},
 		{
 			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10a6 6 0 1112 0 6 6 0 01-12 0z"/><path d="M10 7v3l2 1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4l2 2M15 4l2-2M3 16l2-2M15 16l2 2" stroke-linecap="round"/></svg>`,
 			title: 'File watch & auto-restart',
-			desc: 'Watch source directories for changes and restart automatically. Supports regex ignore patterns and a configurable debounce delay — great for dev and hot-reload setups.'
+			desc: 'Restart on file changes, with ignore patterns and a debounce delay.'
+		},
+		{
+			icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M14.36 5.64l1.42-1.42M4.22 15.78l1.42-1.42" stroke-linecap="round"/></svg>`,
+			title: 'System service integration',
+			desc: 'systemd, launchd or Windows Task Scheduler, set up with one command.'
 		}
 	];
+
+	// Shape of the mini run chart in the scheduled jobs tile (false = failed run).
+	const runBars = [62, 48, 70, 40, 55, 82, 36, 58, 44, 76, 30, 64, 52, 90, 46, 60].map((h, i) => ({
+		h,
+		ok: i !== 4 && i !== 10
+	}));
+
+	let copied = false;
+	async function copyInstall() {
+		try {
+			await navigator.clipboard.writeText('npm install -g oxmgr');
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {
+			// clipboard unavailable (insecure context); the command stays visible
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>Oxmgr — The process manager your infrastructure deserves</title>
-	<meta name="description" content="Oxmgr is a lightweight cross-platform process manager written in Rust. 42x faster crash recovery, 20x lower memory than PM2. MIT license, open source." />
-	<link rel="canonical" href="https://oxmgr.dev" />
-	<meta property="og:title" content="Oxmgr — The process manager your infrastructure deserves" />
-	<meta property="og:description" content="Lightweight Rust process manager. 42× faster crash recovery, 20× lower memory than PM2. npm, Homebrew, APT. MIT license." />
-	<meta property="og:url" content="https://oxmgr.dev" />
+	<title>Oxmgr: Rust Process Manager with a Web Dashboard, a PM2 Alternative</title>
+	<meta name="description" content="Oxmgr is an open source process manager written in Rust: web dashboard, scheduled jobs, crash alerts to Slack and Discord, 42x faster crash recovery than PM2." />
+	<link rel="canonical" href="https://oxmgr.empellio.com/" />
+	<meta property="og:title" content="Oxmgr: Rust Process Manager with a Web Dashboard" />
+	<meta property="og:description" content="Run Node.js, Python, Go and any other process with a live web dashboard, scheduled jobs and crash alerts. 42x faster crash recovery and 20x lower memory than PM2." />
+	<meta property="og:url" content="https://oxmgr.empellio.com/" />
 	<meta property="og:type" content="website" />
-	<meta name="twitter:title" content="Oxmgr — The process manager your infrastructure deserves" />
-	<meta name="twitter:description" content="42× faster crash recovery, 20× lower memory than PM2. Written in Rust." />
+	<meta property="og:image" content="https://oxmgr.empellio.com/og-image.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Oxmgr: Rust Process Manager with a Web Dashboard" />
+	<meta name="twitter:description" content="Web dashboard, scheduled jobs and crash alerts. 42x faster crash recovery and 20x lower memory than PM2." />
+	<meta name="twitter:image" content="https://oxmgr.empellio.com/og-image.png" />
 </svelte:head>
-
 <!-- ─── HERO ──────────────────────────────────────────────────────────── -->
-<section class="relative flex items-center pt-24 pb-16 px-4 sm:px-6 overflow-hidden min-h-[calc(100svh-3.5rem)]">
-	<!-- Background radial glow -->
-	<div
-		class="absolute inset-0 pointer-events-none"
-		style="background: radial-gradient(ellipse 70% 55% at 60% 10%, rgba(232,87,42,0.10) 0%, transparent 65%);"
-	></div>
+<section class="hero">
+	<div class="hero-glow" aria-hidden="true"></div>
+	<div class="hero-grid" aria-hidden="true"></div>
 
-	<!-- Scanline texture -->
-	<div
-		class="absolute inset-0 pointer-events-none opacity-30"
-		style="background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px);"
-	></div>
+	<div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
+		<a href="/blog/oxmgr-v0-7-0-release" class="announce">
+			<span class="announce-tag">v0.7</span>
+			<span class="announce-text">Scheduled jobs, crash alerts and process history</span>
+			<svg class="announce-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+				<path d="M2 6h8M6 2l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</a>
 
-	<!-- Grid lines -->
-	<div
-		class="absolute inset-0 pointer-events-none opacity-[0.022]"
-		style="background-image: linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 64px 64px;"
-	></div>
+		<h1 class="hero-title">
+			Run every process.<br />
+			<span class="hero-title-accent">Know when one breaks.</span>
+		</h1>
 
-	<div class="relative max-w-6xl w-full mx-auto">
-		<div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+		<p class="hero-sub">
+			Oxmgr is a process manager written in Rust, with a web dashboard, scheduled jobs and crash alerts
+			built in. A faster, lighter PM2 alternative for Node.js, Python, Go and anything else you run.
+		</p>
 
-			<!-- Left: text content -->
-			<div class="text-center lg:text-left">
-				<!-- Badge -->
-				<div class="inline-flex items-center gap-2 border border-zinc-800 rounded-full px-3 py-1.5
-				            text-[11px] font-mono text-zinc-400 mb-8 max-w-full overflow-hidden">
-					<span class="w-1.5 h-1.5 rounded-full bg-rust animate-pulse shrink-0"></span>
-					<span class="truncate">Written in Rust · MIT License · Cross-platform</span>
-				</div>
+		<div class="hero-actions">
+			<button type="button" class="install-pill" on:click={copyInstall} aria-label="Copy install command">
+				<span class="install-prompt" aria-hidden="true">$</span>
+				<code>npm install -g oxmgr</code>
+				<span class="install-copy">
+					{#if copied}
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+						Copied
+					{:else}
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5" /><path d="M3 11V3.5A1.5 1.5 0 014.5 2H10" stroke-linecap="round" /></svg>
+						Copy
+					{/if}
+				</span>
+			</button>
+			<a href="/docs" class="btn-ghost">Read the docs</a>
+		</div>
+		<p class="hero-alt">
+			Also on <a href="#install">Homebrew, Scoop, APT, AUR and Nix</a>, or build it from source.
+		</p>
 
-				<!-- Headline -->
-				<h1
-					class="font-display font-bold text-white leading-[1.1] mb-5"
-					style="font-size: clamp(1.75rem, 3.8vw, 3.25rem);"
-				>
-					The process manager<br class="hidden sm:block" />
-					your infrastructure<br class="hidden sm:block" />
-					<span class="text-rust">deserves.</span>
-				</h1>
+		<dl class="hero-stats">
+			<div><dt>faster crash recovery than PM2</dt><dd>42×</dd></div>
+			<div><dt>less memory at 100 processes</dt><dd>20×</dd></div>
+			<div><dt>to restart a crashed process</dt><dd>4 ms</dd></div>
+		</dl>
+	</div>
 
-				<!-- Subheadline -->
-				<p class="text-zinc-400 leading-relaxed mb-8 mx-auto lg:mx-0 max-w-lg" style="font-size: 1.05rem;">
-					Lightweight, cross-platform process manager written in Rust.
-					A modern alternative to PM2 — faster boot, lower memory, and crash recovery
-					that's <strong class="text-zinc-300 font-semibold">42× quicker</strong>.
-				</p>
-
-				<!-- CTAs -->
-				<div class="flex items-center justify-center lg:justify-start gap-3 mb-8 flex-wrap">
-					<a href="#install" class="btn-primary">
-						Get started
-						<svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-							<path d="M8 3v10M3 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</a>
-					<a
-						href="https://github.com/Vladimir-Urik/OxMgr"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="btn-ghost"
-					>
-						<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
-							<path
-								d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-							/>
-						</svg>
-						View on GitHub
-					</a>
-				</div>
-
-				<!-- Quick stat pills -->
-				<div class="flex items-center justify-center lg:justify-start gap-2 flex-wrap max-w-full">
-					<span class="stat-pill">
-						<span class="text-rust font-bold font-mono">42×</span>
-						<span>faster crash recovery</span>
-					</span>
-					<span class="stat-pill">
-						<span class="text-rust font-bold font-mono">20×</span>
-						<span>lower memory</span>
-					</span>
-					<span class="stat-pill">
-						<span class="text-rust font-bold font-mono">4 ms</span>
-						<span>restart time</span>
-					</span>
-				</div>
+	<div class="hero-shot-wrap">
+		<div class="hero-horizon" aria-hidden="true"></div>
+		<div class="hero-shot">
+			<div class="hero-shot-bar" aria-hidden="true">
+				<span></span><span></span><span></span>
+				<em>oxmgr dashboard</em>
 			</div>
-
-			<!-- Right: Terminal -->
-			<div class="w-full lg:max-w-none">
-				<Terminal />
-			</div>
+			<img
+				src="/dashboard/overview.jpg"
+				alt="The oxmgr web dashboard: services and scheduled jobs grouped by namespace, crashed processes with their last error, live CPU and memory"
+				width="1440"
+				height="900"
+				fetchpriority="high"
+				decoding="async"
+			/>
 		</div>
 	</div>
 </section>
 
-<!-- ─── BENCHMARK STRIP ───────────────────────────────────────────────── -->
-<section class="border-y border-zinc-800 py-10 sm:py-12 bg-zinc-900/20">
-	<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
-			<BenchmarkCard
-				multiplier="42×"
-				label="faster crash recovery"
-				metric="4.0 ms vs 167.7 ms"
-			/>
-			<BenchmarkCard
-				multiplier="20×"
-				label="lower memory at scale"
-				metric="7 MB vs 144 MB (100 procs)"
-			/>
-			<BenchmarkCard
-				multiplier="3.9×"
-				label="faster boot time"
-				metric="100.8 ms vs 395.1 ms"
-			/>
-			<BenchmarkCard
-				multiplier="7.4×"
-				label="faster fleet start"
-				metric="819 ms vs 6,037 ms (100 procs)"
-			/>
-		</div>
-		<div class="flex items-center justify-between flex-wrap gap-2">
-			<p class="text-zinc-600 text-xs font-mono">
-				vs PM2 · measured on Linux · GitHub Actions Ubuntu · median of 5 runs
-			</p>
-			<a
-				href="/benchmark"
-				class="text-xs font-mono text-rust hover:text-rust-dim transition-colors flex items-center gap-1"
-			>
-				Full benchmark results
-				<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-					<path d="M2 6h8M6 2l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-			</a>
-		</div>
-	</div>
-</section>
-
-<!-- ─── FEATURES ──────────────────────────────────────────────────────── -->
-<section class="py-20 sm:py-24 px-4 sm:px-6">
+<!-- ─── BENTO FEATURES ───────────────────────────────────────────────── -->
+<section id="features" class="py-24 sm:py-32 px-4 sm:px-6">
 	<div class="max-w-6xl mx-auto">
-		<div class="mb-10 sm:mb-12">
-			<p class="section-label">Features</p>
-			<h2 class="section-title text-2xl sm:text-3xl lg:text-4xl">
-				Everything a process manager should do.
+		<div class="max-w-2xl mb-12 sm:mb-14">
+			<p class="section-label">What you get</p>
+			<h2 class="section-title text-3xl sm:text-4xl lg:text-5xl">
+				Everything PM2 does, plus the parts you used to bolt on.
 			</h2>
 		</div>
 
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-			{#each features as feature, i}
-				<div
-					class="feature-card card p-5 hover:border-zinc-700 transition-all duration-200 group relative overflow-hidden"
-					style="animation-delay: {i * 40}ms"
-				>
-					<!-- Hover gradient -->
-					<div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-						style="background: radial-gradient(ellipse 80% 60% at 10% 20%, rgba(232,87,42,0.05) 0%, transparent 70%);"
-					></div>
+		<div class="bento">
+			<a href="#dashboard" class="tile tile-dash">
+				<div class="tile-copy">
+					<span class="tile-new">New in 0.7</span>
+					<h3>Web dashboard with history</h3>
+					<p>Live status, colored logs, a timeline of every crash and restart, one-click actions. In the same binary, off until you turn it on.</p>
+				</div>
+				<div class="tile-dash-shot" aria-hidden="true">
+					<img src="/dashboard/history.jpg" alt="" loading="lazy" decoding="async" width="1440" height="900" />
+				</div>
+			</a>
 
-					<!-- Feature number -->
-					<span class="absolute top-4 right-4 text-[10px] font-mono text-zinc-700 group-hover:text-zinc-600 transition-colors select-none">
-						{String(i + 1).padStart(2, '0')}
-					</span>
-
-					<div class="w-8 h-8 text-zinc-500 group-hover:text-rust transition-colors mb-4 relative">
-						{@html feature.icon}
+			<a href="#alerts" class="tile tile-alert">
+				<div class="tile-copy">
+					<span class="tile-new">New in 0.7</span>
+					<h3>Crash alerts</h3>
+					<p>Slack, Discord, Telegram, ntfy or any webhook, with the stderr that explains it.</p>
+				</div>
+				<div class="mini-alert" aria-hidden="true">
+					<span class="mini-alert-bar"></span>
+					<div>
+						<strong>payments-worker crashed</strong>
+						<small>exit 1 after 4s, restarts 3</small>
+						<code>Error: STRIPE_KEY is not set</code>
 					</div>
-					<h3 class="font-semibold text-white text-sm mb-1.5 relative">{feature.title}</h3>
-					<p class="text-zinc-500 text-sm leading-relaxed relative">{feature.desc}</p>
+				</div>
+			</a>
+
+			<a href="/docs/scheduled-jobs" class="tile tile-jobs">
+				<div class="tile-copy">
+					<span class="tile-new">New in 0.7</span>
+					<h3>Scheduled jobs</h3>
+					<p>Cron schedules with a run history, overlap protection and an alert when a run fails.</p>
+				</div>
+				<div class="mini-runs" aria-hidden="true">
+					{#each runBars as bar}
+						<span class:fail={!bar.ok} style="height: {bar.h}%"></span>
+					{/each}
+				</div>
+			</a>
+
+			<a href="/benchmark" class="tile tile-bench">
+				<div class="tile-copy">
+					<h3>Fast where it matters</h3>
+					<p>Measured against PM2 on GitHub Actions, median of 5 runs.</p>
+				</div>
+				<dl class="bench-list">
+					<div><dt>Crash recovery</dt><dd>4.0 ms <span>vs 167.7 ms</span></dd></div>
+					<div><dt>Memory, 100 processes</dt><dd>7 MB <span>vs 144 MB</span></dd></div>
+					<div><dt>Boot</dt><dd>100.8 ms <span>vs 395.1 ms</span></dd></div>
+				</dl>
+			</a>
+
+			<a href="/docs/pm2-migration" class="tile tile-pm2">
+				<div class="tile-copy">
+					<h3>Keeps your PM2 config</h3>
+					<p>Point it at <code>ecosystem.config.js</code> and it runs. Convert to a declarative <code>oxfile.toml</code> when you are ready.</p>
+				</div>
+				<pre class="mini-code" aria-hidden="true"><span class="c">$</span> oxmgr import ecosystem.config.js
+<span class="ok">Imported: 3 started, 0 failed</span>
+<span class="c">$</span> oxmgr convert ecosystem.config.js --out oxfile.toml</pre>
+			</a>
+
+			{#each features as feature}
+				<div class="tile tile-small">
+					<div class="tile-icon">{@html feature.icon}</div>
+					<h3>{feature.title}</h3>
+					<p>{feature.desc}</p>
 				</div>
 			{/each}
 		</div>
 	</div>
 </section>
 
-<!-- ─── TUI PREVIEW ───────────────────────────────────────────────────── -->
-<section class="py-20 sm:py-24 px-4 sm:px-6 border-t border-zinc-800/60">
-	<div class="max-w-6xl mx-auto">
-		<div class="mb-10 sm:mb-12 text-center">
-			<p class="section-label justify-center">Terminal UI</p>
-			<h2 class="section-title text-2xl sm:text-3xl lg:text-4xl text-center">
-				Run <code class="font-mono text-rust bg-zinc-900 px-2 py-0.5 rounded text-[0.85em]">oxmgr ui</code> and see everything at once.
+<!-- ─── WEB DASHBOARD ─────────────────────────────────────────────────── -->
+<section id="dashboard" class="relative py-20 sm:py-28 px-4 sm:px-6 overflow-hidden">
+	<div
+		class="absolute inset-0 pointer-events-none"
+		style="background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(232,87,42,0.08) 0%, transparent 70%);"
+	></div>
+	<div class="relative max-w-6xl mx-auto">
+		<div class="mb-10 sm:mb-12 text-center max-w-2xl mx-auto">
+			<p class="section-label justify-center">Web dashboard</p>
+			<h2 class="section-title text-2xl sm:text-3xl lg:text-4xl">
+				Your servers, in a browser tab.
 			</h2>
-			<p class="text-zinc-400 mt-3 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-				Interactive dashboard showing all processes, status, PID, uptime, CPU, RAM, and a live
-				detail sidebar — all in your terminal.
+			<p class="text-zinc-400 mt-4 text-sm sm:text-base leading-relaxed">
+				oxmgr ships a dashboard inside the same small binary. No agent, no SaaS account, no extra container:
+				turn it on and open it.
 			</p>
 		</div>
 
-		<!-- Screenshot frame -->
-		<div class="relative mx-auto max-w-5xl">
-			<!-- Glow behind the frame -->
-			<div
-				class="absolute -inset-px rounded-xl pointer-events-none"
-				style="background: linear-gradient(135deg, rgba(232,87,42,0.18) 0%, transparent 50%, rgba(232,87,42,0.08) 100%); filter: blur(1px);"
-			></div>
+		<DashboardShowcase />
 
-			<!-- Window chrome -->
-			<div class="relative rounded-xl border border-zinc-800 overflow-hidden bg-zinc-900 shadow-2xl">
-				<!-- Titlebar -->
-				<div class="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/80">
-					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-					<span class="ml-3 text-xs font-mono text-zinc-500 select-none">oxmgr ui</span>
-				</div>
-
-				<!-- Screenshot -->
-				<img
-					src="/tui-preview.png"
-					alt="oxmgr terminal UI showing process list and sidebar with CPU, RAM and status info"
-					class="w-full block"
-					loading="lazy"
-					decoding="async"
-				/>
+		<div class="grid gap-4 sm:gap-5 md:grid-cols-3 mt-14">
+			<div class="step-card">
+				<span class="step-index">Turn it on</span>
+				<code class="step-code">OXMGR_DASHBOARD=1 oxmgr daemon run</code>
+				<p>The dashboard is off by default and listens on loopback only.</p>
 			</div>
+			<div class="step-card">
+				<span class="step-index">Open it</span>
+				<code class="step-code">oxmgr ui web</code>
+				<p>Opens your browser at the right address. Over SSH, forward the port or put a reverse proxy in front.</p>
+			</div>
+			<div class="step-card">
+				<span class="step-index">Expose it safely</span>
+				<code class="step-code">OXMGR_DASHBOARD_USER / _PASS</code>
+				<p>Required on any non-loopback address. Sign-in sessions, CSRF guards and throttled logins are built in.</p>
+			</div>
+		</div>
+		<p class="text-center mt-8 text-sm">
+			<a href="/docs/web-dashboard" class="text-rust hover:text-rust-dim transition-colors font-medium">
+				Read the dashboard docs
+			</a>
+			{#if isPublished('secure-process-dashboard-reverse-proxy')}
+				<span class="text-zinc-700 mx-3" aria-hidden="true">/</span>
+				<a href="/blog/secure-process-dashboard-reverse-proxy" class="text-zinc-400 hover:text-white transition-colors">
+					Put it behind Caddy or Nginx
+				</a>
+			{/if}
+		</p>
+	</div>
+</section>
 
-			<!-- Subtle bottom fade -->
-			<div
-				class="absolute inset-x-0 bottom-0 h-16 pointer-events-none rounded-b-xl"
-				style="background: linear-gradient(to top, rgba(9,9,11,0.4), transparent);"
-			></div>
+<!-- ─── ALERTS AND JOBS ───────────────────────────────────────────────── -->
+<section id="alerts" class="py-20 sm:py-24 px-4 sm:px-6 border-t border-zinc-800/60">
+	<div class="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16 items-start">
+		<div>
+			<p class="section-label">Alerts and scheduled jobs</p>
+			<h2 class="section-title text-2xl sm:text-3xl lg:text-4xl mb-4">
+				Hear about the crash before your users do.
+			</h2>
+			<p class="text-zinc-400 leading-relaxed mb-6">
+				When a process crashes, gives up restarting, fails its health check, or a scheduled job fails, oxmgr
+				sends a message with the exit code, the uptime and the last lines of stderr. Repeats are held back,
+				so a crash loop does not flood the channel.
+			</p>
+			<ul class="flex flex-wrap gap-2 mb-8" aria-label="Notification channels">
+				{#each channels as channel}
+					<li class="text-xs font-mono text-zinc-300 border border-zinc-800 bg-zinc-900/70 rounded-full px-3 py-1.5">{channel}</li>
+				{/each}
+			</ul>
+
+			<figure class="alert-preview" aria-label="Example crash notification">
+				<div class="alert-bar"></div>
+				<div class="alert-body">
+					<p class="alert-title"><strong>payments-worker crashed</strong> on <code>prod-eu-1</code></p>
+					<p class="alert-cmd">node worker.js</p>
+					<dl class="alert-facts">
+						<div><dt>Exit code</dt><dd>1</dd></div>
+						<div><dt>Uptime</dt><dd>4s</dd></div>
+						<div><dt>Restarts</dt><dd>3</dd></div>
+					</dl>
+					<pre class="alert-stderr">Error: STRIPE_KEY is not set
+    at loadConfig (/srv/payments/config.js:12:11)</pre>
+				</div>
+			</figure>
+			<p class="text-xs text-zinc-500 font-mono mt-3">What a crash message carries, whichever channel it goes to.</p>
+		</div>
+
+		<div class="flex flex-col gap-6 min-w-0">
+			<CodeBlock code={notifyToml} language="toml" filename="notify.toml" />
+			<div>
+				<h3 class="font-display font-bold text-white text-lg mb-2">Cron jobs that tell you when they fail</h3>
+				<p class="text-zinc-400 text-sm leading-relaxed mb-4">
+					Give a command a <code class="code-inline">schedule</code> and it becomes a job: started at each
+					occurrence, never kept running, with its last 20 runs, exit codes and durations in
+					<code class="code-inline">oxmgr status</code> and the dashboard.
+				</p>
+				<CodeBlock code={jobToml} language="toml" filename="oxfile.toml" />
+			</div>
+			<p class="text-sm">
+				<a href="/docs/notifications" class="text-rust hover:text-rust-dim transition-colors font-medium">Set up crash alerts</a>
+				<span class="text-zinc-700 mx-3" aria-hidden="true">/</span>
+				<a href="/docs/scheduled-jobs" class="text-zinc-400 hover:text-white transition-colors">Monitor cron jobs</a>
+			</p>
 		</div>
 	</div>
 </section>
@@ -492,6 +547,57 @@ PYTHONUNBUFFERED = "1"`;
 					<CodeBlock code={ecosystemJson} language="json" filename="ecosystem.config.json" />
 				{/if}
 			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ─── TUI PREVIEW ───────────────────────────────────────────────────── -->
+<section class="py-20 sm:py-24 px-4 sm:px-6 border-t border-zinc-800/60">
+	<div class="max-w-6xl mx-auto">
+		<div class="mb-10 sm:mb-12 text-center">
+			<p class="section-label justify-center">Terminal UI</p>
+			<h2 class="section-title text-2xl sm:text-3xl lg:text-4xl text-center">
+				Prefer the terminal? Run <code class="font-mono text-rust bg-zinc-900 px-2 py-0.5 rounded text-[0.85em]">oxmgr ui</code>.
+			</h2>
+			<p class="text-zinc-400 mt-3 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+				Interactive dashboard showing all processes, status, PID, uptime, CPU, RAM, and a live
+				detail sidebar — all in your terminal.
+			</p>
+		</div>
+
+		<!-- Screenshot frame -->
+		<div class="relative mx-auto max-w-5xl">
+			<!-- Glow behind the frame -->
+			<div
+				class="absolute -inset-px rounded-xl pointer-events-none"
+				style="background: linear-gradient(135deg, rgba(232,87,42,0.18) 0%, transparent 50%, rgba(232,87,42,0.08) 100%); filter: blur(1px);"
+			></div>
+
+			<!-- Window chrome -->
+			<div class="relative rounded-xl border border-zinc-800 overflow-hidden bg-zinc-900 shadow-2xl">
+				<!-- Titlebar -->
+				<div class="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/80">
+					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
+					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
+					<span class="w-3 h-3 rounded-full bg-zinc-700"></span>
+					<span class="ml-3 text-xs font-mono text-zinc-500 select-none">oxmgr ui</span>
+				</div>
+
+				<!-- Screenshot -->
+				<img
+					src="/tui-preview.png"
+					alt="oxmgr terminal UI showing process list and sidebar with CPU, RAM and status info"
+					class="w-full block"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+
+			<!-- Subtle bottom fade -->
+			<div
+				class="absolute inset-x-0 bottom-0 h-16 pointer-events-none rounded-b-xl"
+				style="background: linear-gradient(to top, rgba(9,9,11,0.4), transparent);"
+			></div>
 		</div>
 	</div>
 </section>

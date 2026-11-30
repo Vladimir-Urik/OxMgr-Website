@@ -7,14 +7,26 @@ curl -fsSL https://vladimir-urik.github.io/OxMgr/apt/keyrings/oxmgr-archive-keyr
 echo "deb [signed-by=/etc/apt/keyrings/oxmgr-archive-keyring.gpg] https://vladimir-urik.github.io/OxMgr/apt stable main" \\
   | sudo tee /etc/apt/sources.list.d/oxmgr.list
 sudo apt update && sudo apt install oxmgr`;
+
+	const nixCommands = `# try it without installing
+nix run github:Vladimir-Urik/OxMgr
+
+# install to your user profile
+nix profile install github:Vladimir-Urik/OxMgr`;
+
+	const nixFlake = `{
+  inputs = {
+    oxmgr.url = "github:Vladimir-Urik/OxMgr";
+  };
+}`;
 </script>
 
 <svelte:head>
 	<title>Installation — Oxmgr Docs</title>
-	<meta name="description" content="Install Oxmgr on Linux, macOS, or Windows. Available via npm, Homebrew, APT, Chocolatey, Scoop, AUR, and from source." />
+	<meta name="description" content="Install Oxmgr on Linux, macOS, or Windows. Available via npm, Homebrew, Scoop, APT, AUR, Nix, and from source." />
 	<link rel="canonical" href="https://oxmgr.empellio.com/docs/installation" />
 	<meta property="og:title" content="Installing Oxmgr" />
-	<meta property="og:description" content="Install Oxmgr on Linux, macOS, or Windows via npm, Homebrew, APT, Chocolatey, Scoop, AUR, or build from source." />
+	<meta property="og:description" content="Install Oxmgr on Linux, macOS, or Windows via npm, Homebrew, Scoop, APT, AUR, Nix, or build from source." />
 	<meta property="og:url" content="https://oxmgr.empellio.com/docs/installation" />
 </svelte:head>
 
@@ -45,11 +57,6 @@ sudo apt update && sudo apt install oxmgr`;
 	</div>
 
 	<div>
-		<h2 class="doc-subheading">Chocolatey <span class="text-zinc-600 font-normal text-sm">Windows</span></h2>
-		<CodeBlock code="choco install oxmgr -y" language="bash" />
-	</div>
-
-	<div>
 		<h2 class="doc-subheading">Scoop <span class="text-zinc-600 font-normal text-sm">Windows</span></h2>
 		<CodeBlock code={`scoop bucket add oxmgr https://github.com/empellio/scoop-bucket\nscoop install oxmgr/oxmgr`} language="bash" />
 	</div>
@@ -63,6 +70,17 @@ sudo apt update && sudo apt install oxmgr`;
 		<h2 class="doc-subheading">APT — signed repository <span class="text-zinc-600 font-normal text-sm">Debian / Ubuntu (recommended for servers)</span></h2>
 		<CodeBlock code={aptSigned} language="bash" />
 		<p class="doc-text mt-2">Using the signed APT repository means you get automatic upgrades with <code class="code-inline">apt upgrade</code>.</p>
+	</div>
+
+	<div>
+		<h2 class="doc-subheading">Nix <span class="text-zinc-600 font-normal text-sm">flake</span></h2>
+		<CodeBlock code={nixCommands} language="bash" />
+		<p class="doc-text mt-2">
+			Until the nixpkgs package is merged, use the flake in the repository. To add it to a system or Home Manager configuration,
+			add the input below and put <code class="code-inline">inputs.oxmgr.packages.$&#123;pkgs.system&#125;.default</code> in
+			<code class="code-inline">environment.systemPackages</code> or <code class="code-inline">home.packages</code>.
+		</p>
+		<div class="mt-3"><CodeBlock code={nixFlake} language="nix" filename="flake.nix" /></div>
 	</div>
 
 	<div>

@@ -29,9 +29,15 @@
 				</thead>
 				<tbody>
 					{#each [
-						{ key: 'OXMGR_HOME', desc: 'Custom Oxmgr data directory. Default: ~/.local/share/oxmgr (Linux/macOS), %LOCALAPPDATA%\\oxmgr (Windows). Process logs and state files are stored here.' },
+						{ key: 'OXMGR_HOME', desc: 'Custom Oxmgr data directory. Default: ~/.local/share/oxmgr (Linux), ~/Library/Application Support/oxmgr (macOS), %LOCALAPPDATA%\\oxmgr (Windows). State, logs, daemon.key, history.jsonl and notify.toml live here.' },
 						{ key: 'OXMGR_DAEMON_ADDR', desc: 'Custom daemon bind address (host:port). CLI communicates with the daemon over this address.' },
-						{ key: 'OXMGR_API_ADDR', desc: 'HTTP API / webhook bind address. Default: high localhost port. Set this to expose the pull webhook and metrics endpoint.' },
+						{ key: 'OXMGR_API_ADDR', desc: 'HTTP API bind address for the web dashboard, pull webhooks and metrics. Default: a high localhost port.' },
+						{ key: 'OXMGR_DASHBOARD', desc: 'Set to 1 to serve the web dashboard. Off by default.' },
+						{ key: 'OXMGR_DASHBOARD_USER', desc: 'Dashboard sign-in user. Required with OXMGR_DASHBOARD_PASS on a non-loopback OXMGR_API_ADDR.' },
+						{ key: 'OXMGR_DASHBOARD_PASS', desc: 'Dashboard sign-in password (plain text, compared in constant time).' },
+						{ key: 'OXMGR_DASHBOARD_INTERVAL_MS', desc: 'How often the dashboard receives the process list. Default 2000 (200 to 10000).' },
+						{ key: 'OXMGR_DASHBOARD_LABEL', desc: 'Environment label in the dashboard header; also the default machine name in notifications.' },
+						{ key: 'OXMGR_DASHBOARD_LABEL_COLOR', desc: 'Color of the dashboard label, e.g. #ef4444.' },
 						{ key: 'OXMGR_LOG_MAX_SIZE_MB', desc: 'Log rotation size threshold in MB. When a process log exceeds this size, it is rotated.' },
 						{ key: 'OXMGR_LOG_MAX_FILES', desc: 'Number of rotated log files to retain per process.' },
 						{ key: 'OXMGR_LOG_MAX_DAYS', desc: 'Rotated log retention period in days. Older files are deleted automatically.' }

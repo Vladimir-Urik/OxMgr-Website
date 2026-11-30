@@ -19,6 +19,39 @@
 	$: keywordsStr = metadata.keywords?.join(', ') ?? metadata.tags?.join(', ') ?? '';
 	$: canonicalUrl = `https://oxmgr.empellio.com/blog/${slug}`;
 	$: ogImageUrl = metadata.ogImage ?? 'https://oxmgr.empellio.com/og-image.png';
+
+	// Escape "<" so post text can never close the script tag early.
+	const ld = (value: unknown) =>
+		`<script type="application/ld+json">${JSON.stringify(value).replace(/</g, '\\u003c')}</` + 'script>';
+
+	$: articleLd = ld({
+		'@context': 'https://schema.org',
+		'@type': 'TechArticle',
+		headline: metadata.title,
+		description: metadata.description,
+		datePublished: metadata.date,
+		dateModified: metadata.date,
+		url: canonicalUrl,
+		mainEntityOfPage: canonicalUrl,
+		image: ogImageUrl,
+		keywords: keywordsStr || undefined,
+		author: { '@type': 'Organization', name: metadata.author ?? 'Oxmgr Team', url: 'https://oxmgr.empellio.com' },
+		publisher: { '@type': 'Organization', name: 'Oxmgr', url: 'https://oxmgr.empellio.com' },
+		about: { '@type': 'SoftwareApplication', name: 'Oxmgr', applicationCategory: 'DeveloperApplication' }
+	});
+
+	$: faqLd =
+		data.faq && data.faq.length
+			? ld({
+					'@context': 'https://schema.org',
+					'@type': 'FAQPage',
+					mainEntity: data.faq.map((item) => ({
+						'@type': 'Question',
+						name: item.question,
+						acceptedAnswer: { '@type': 'Answer', text: item.answer }
+					}))
+				})
+			: '';
 </script>
 
 <svelte:head>
@@ -28,6 +61,9 @@
 		<meta name="keywords" content={keywordsStr} />
 	{/if}
 	<link rel="canonical" href={canonicalUrl} />
+	<link rel="alternate" type="text/markdown" href="{canonicalUrl}.md" title="Markdown version" />
+	{@html articleLd}
+	{#if faqLd}{@html faqLd}{/if}
 
 	<!-- Open Graph -->
 	<meta property="og:title" content="{metadata.title} — Oxmgr" />

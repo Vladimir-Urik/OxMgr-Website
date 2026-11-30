@@ -3,7 +3,7 @@
 	import { fly } from 'svelte/transition';
 	import { onMount } from 'svelte';
 
-	export let version: string = '0.5.0';
+	export let version: string = '0.7.0';
 
 	let menuOpen = false;
 	let scrolled = false;
@@ -22,6 +22,7 @@
 	});
 
 	const links = [
+		{ href: '/#dashboard', label: 'Dashboard' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/benchmark', label: 'Benchmarks' },
 		{ href: '/docs', label: 'Docs' },
@@ -107,6 +108,13 @@
 					/>
 				</svg>
 				GitHub
+			</a>
+			<a
+				href="/#install"
+				class="ml-2 inline-flex items-center px-3.5 py-1.5 text-sm font-semibold text-white bg-rust hover:bg-rust-dim
+				       rounded transition-colors duration-150 shadow-[0_0_20px_rgba(232,87,42,0.25)]"
+			>
+				Get started
 			</a>
 		</div>
 

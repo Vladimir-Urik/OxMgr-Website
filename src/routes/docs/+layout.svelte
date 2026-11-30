@@ -6,6 +6,9 @@
 		{ href: '/docs/installation', label: 'Installation' },
 		{ href: '/docs/cli-reference', label: 'CLI Reference' },
 		{ href: '/docs/configuration', label: 'oxfile.toml' },
+		{ href: '/docs/web-dashboard', label: 'Web Dashboard', isNew: true },
+		{ href: '/docs/scheduled-jobs', label: 'Scheduled Jobs', isNew: true },
+		{ href: '/docs/notifications', label: 'Notifications', isNew: true },
 		{ href: '/docs/health-checks', label: 'Health Checks' },
 		{ href: '/docs/resource-limits', label: 'Resource Limits' },
 		{ href: '/docs/system-services', label: 'System Services' },
@@ -17,7 +20,28 @@
 	let mobileNavOpen = false;
 
 	$: currentPath = $page.url.pathname.replace(/\/$/, '') || '/docs';
+
+	$: current = navItems.find((item) => item.href === currentPath);
+	$: breadcrumbLd =
+		'<script type="application/ld+json">' +
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Oxmgr', item: 'https://oxmgr.empellio.com/' },
+				{ '@type': 'ListItem', position: 2, name: 'Docs', item: 'https://oxmgr.empellio.com/docs' },
+				...(current && current.href !== '/docs'
+					? [{ '@type': 'ListItem', position: 3, name: current.label, item: `https://oxmgr.empellio.com${current.href}` }]
+					: [])
+			]
+		}).replace(/</g, '\\u003c') +
+		'</' +
+		'script>';
 </script>
+
+<svelte:head>
+	{@html breadcrumbLd}
+</svelte:head>
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-24">
 	<div class="lg:grid lg:grid-cols-[220px_1fr] lg:gap-12 xl:gap-16">
@@ -33,6 +57,7 @@
 							class="block px-3 py-2 text-sm font-mono rounded transition-colors {currentPath === item.href ? 'text-white bg-zinc-800/70' : 'text-zinc-500 hover:text-white hover:bg-zinc-800/50'}"
 						>
 							{item.label}
+							{#if item.isNew}<span class="ml-1.5 text-[10px] text-rust align-middle">new</span>{/if}
 						</a>
 					{/each}
 				</nav>

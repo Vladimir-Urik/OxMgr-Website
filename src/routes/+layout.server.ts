@@ -1,7 +1,8 @@
 import type { LayoutServerLoad } from './$types';
+import { pickVersion, SITE_VERSION } from '$lib/version';
 
 export const load: LayoutServerLoad = async ({ fetch }) => {
-	let latestVersion = '0.5.0';
+	let latestVersion = SITE_VERSION;
 
 	try {
 		const res = await fetch('https://api.github.com/repos/Vladimir-Urik/OxMgr/releases/latest', {
@@ -10,9 +11,7 @@ export const load: LayoutServerLoad = async ({ fetch }) => {
 		});
 		if (res.ok) {
 			const data = await res.json();
-			if (data.tag_name) {
-				latestVersion = data.tag_name.replace(/^v/, '');
-			}
+			latestVersion = pickVersion(data.tag_name);
 		}
 	} catch {
 		// use fallback

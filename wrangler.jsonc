@@ -3,9 +3,14 @@
   "name": "oxmgr-website",
   "compatibility_date": "2026-03-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "./.svelte-kit/cloudflare/_worker.js",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./.svelte-kit/cloudflare",
     "binding": "ASSETS"
+  },
+  // Daily, just after midnight UTC when the day's scheduled blog post goes live:
+  // announce it to search engines through IndexNow (worker/index.js).
+  "triggers": {
+    "crons": ["10 0 * * *"]
   }
 }

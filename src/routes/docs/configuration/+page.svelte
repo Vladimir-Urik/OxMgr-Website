@@ -67,9 +67,10 @@ unified_logs = true  # merges stdout + stderr into <name>.log`;
 	const cronRestartExample = `[[apps]]
 name = "api"
 command = "node server.js"
-cron_restart = "0 0 2 * * *"      # daily at 2:00 AM
-# cron_restart = "0 0 */6 * * *"  # every 6 hours
-# cron_restart = "0 30 9 * * 1-5" # weekdays at 9:30 AM`;
+cron_restart = "0 2 * * *"        # daily at 02:00 UTC
+# cron_restart = "0 */6 * * *"    # every 6 hours
+# cron_restart = "30 9 * * 1-5"   # weekdays at 09:30 UTC
+# cron_restart = "0 0 2 * * *"    # six fields: seconds first`;
 
 	const deployExample = `[deploy.production]
 user = "ubuntu"
@@ -159,7 +160,8 @@ post_deploy = "oxmgr apply ./oxfile.toml --env production"`;
 						{ key: 'pull_secret', type: 'string?', desc: 'Secret for webhook endpoint authentication.' },
 						{ key: 'log_date_format', type: 'string?', desc: 'Prefix each log line with a formatted timestamp (e.g. "%Y-%m-%d %H:%M:%S"). Uses Chrono format syntax.' },
 						{ key: 'unified_logs', type: 'bool?', desc: 'Merge stdout and stderr into a single per-process log file.' },
-						{ key: 'cron_restart', type: 'string?', desc: '6-field cron expression for scheduled restarts (e.g. "0 0 2 * * *" for daily at 2 AM).' },
+						{ key: 'cron_restart', type: 'string?', desc: 'Cron expression for scheduled restarts of a running service: five fields, or six with seconds first (e.g. "0 2 * * *" for daily at 02:00 UTC).' },
+						{ key: 'schedule', type: 'string?', desc: 'Cron expression that makes the app a scheduled job: started at each occurrence, runs to completion, never kept running. Times in UTC. See Scheduled Jobs.' },
 						{ key: 'disabled', type: 'bool?', desc: 'Skip this app during apply.' }
 					] as row}
 						<tr class="border-b border-zinc-800/60 last:border-0 hover:bg-zinc-800/20">
@@ -248,9 +250,14 @@ post_deploy = "oxmgr apply ./oxfile.toml --env production"`;
 	<div>
 		<h2 class="doc-heading">Scheduled Restarts (Cron)</h2>
 		<p class="doc-text mb-4">
-			Restart a process on a cron schedule. Uses a 6-field expression:
-			<code class="code-inline">second minute hour day month dayofweek</code>.
+			Restart a long-running process on a cron schedule. Use five fields
+			(<code class="code-inline">minute hour day month weekday</code>) or six with a leading seconds field.
+			Times are in UTC. An invalid expression is rejected when you start, apply or validate the config.
 			Useful for periodic refreshes or maintenance windows.
+		</p>
+		<p class="doc-text mb-4">
+			For a command that should run on a schedule and then exit, such as a backup, use
+			<a href="/docs/scheduled-jobs" class="text-zinc-300 hover:text-white underline underline-offset-2">schedule</a> instead.
 		</p>
 		<CodeBlock code={cronRestartExample} language="toml" filename="oxfile.toml" />
 	</div>

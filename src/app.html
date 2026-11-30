@@ -5,22 +5,40 @@
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#0a0a0a" />
-		<meta name="description" content="Oxmgr — a lightweight, cross-platform process manager written in Rust. 42x faster crash recovery, 20x lower memory than PM2." />
-		<meta name="robots" content="index, follow" />
-
-		<!-- Open Graph defaults (pages override via svelte:head) -->
+		<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+		<!-- Each page sets its own description, title, canonical and og:/twitter: tags.
+		     The root layout adds the default share image for pages without one. -->
 		<meta property="og:site_name" content="Oxmgr" />
-		<meta property="og:type" content="website" />
-		<meta property="og:title" content="Oxmgr — Rust Process Manager | PM2 Alternative with 42x Faster Crash Recovery" />
-		<meta property="og:description" content="Oxmgr is a lightweight Rust process manager and PM2 alternative. 42x faster crash recovery, 19x lower memory. Runs on Linux, macOS, Windows." />
-		<meta property="og:image" content="https://oxmgr.empellio.com/og-image.png" />
-		<meta property="og:url" content="https://oxmgr.empellio.com" />
+		<link rel="alternate" type="application/rss+xml" title="Oxmgr Blog" href="https://oxmgr.empellio.com/rss.xml" />
+		<link rel="alternate" type="text/plain" title="Oxmgr for AI assistants (llms.txt)" href="https://oxmgr.empellio.com/llms.txt" />
 
-		<!-- Twitter Card defaults -->
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Oxmgr — Rust Process Manager" />
-		<meta name="twitter:description" content="42× faster crash recovery, 20× lower memory than PM2. Written in Rust." />
-		<meta name="twitter:image" content="https://oxmgr.empellio.com/og-image.png" />
+		<!-- JSON-LD: WebSite and Organization -->
+		<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "WebSite",
+					"@id": "https://oxmgr.empellio.com/#website",
+					"name": "Oxmgr",
+					"url": "https://oxmgr.empellio.com",
+					"description": "Documentation and guides for Oxmgr, an open source Rust process manager and PM2 alternative.",
+					"publisher": { "@id": "https://oxmgr.empellio.com/#org" }
+				},
+				{
+					"@type": "Organization",
+					"@id": "https://oxmgr.empellio.com/#org",
+					"name": "Oxmgr",
+					"url": "https://oxmgr.empellio.com",
+					"logo": "https://oxmgr.empellio.com/favicon.svg",
+					"sameAs": [
+						"https://github.com/Vladimir-Urik/OxMgr",
+						"https://www.npmjs.com/package/oxmgr"
+					]
+				}
+			]
+		}
+		</script>
 
 		<!-- JSON-LD: SoftwareApplication -->
 		<script type="application/ld+json">
@@ -31,10 +49,12 @@
 			"applicationCategory": "DeveloperApplication",
 			"operatingSystem": "Linux, macOS, Windows",
 			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-			"description": "Lightweight, cross-platform process manager written in Rust. 42x faster crash recovery and 20x lower memory usage compared to PM2.",
+			"description": "Lightweight, cross-platform process manager written in Rust with a built-in web dashboard, scheduled jobs and crash notifications. 42x faster crash recovery and 20x lower memory usage compared to PM2.",
 			"url": "https://oxmgr.empellio.com",
+			"screenshot": "https://oxmgr.empellio.com/dashboard/overview.jpg",
+			"featureList": "Process supervision and auto-restart, web dashboard, scheduled jobs, crash notifications (Slack, Discord, Telegram, ntfy, webhooks), health checks, resource limits, PM2 ecosystem import, git webhook deploys, system service integration",
 			"downloadUrl": "https://github.com/Vladimir-Urik/OxMgr/releases",
-			"softwareVersion": "0.5.0",
+			"softwareVersion": "0.7.0",
 			"programmingLanguage": "Rust",
 			"license": "https://github.com/Vladimir-Urik/OxMgr/blob/main/LICENSE",
 			"codeRepository": "https://github.com/Vladimir-Urik/OxMgr",

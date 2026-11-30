@@ -7,6 +7,7 @@
 			date: string;
 			tags?: string[];
 			author?: string;
+			scheduled?: boolean;
 		}[];
 	};
 
@@ -66,6 +67,11 @@
 									>
 										{formatDate(post.date)}
 									</time>
+									{#if post.scheduled}
+										<span class="text-[10px] font-mono font-bold text-rust bg-rust/10 border border-rust/40 px-2 py-0.5 rounded-full">
+											scheduled, preview only
+										</span>
+									{/if}
 									{#if post.tags && post.tags.length > 0}
 										<span class="text-zinc-700 text-xs">·</span>
 										{#each post.tags.slice(0, 3) as tag}

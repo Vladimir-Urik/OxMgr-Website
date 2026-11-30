@@ -6,33 +6,49 @@
 		hint?: string;
 	};
 
+	// Channels as documented in the oxmgr README (Chocolatey publishing is paused).
 	const tabs: Tab[] = [
 		{
 			id: 'npm',
 			label: 'npm',
-			command: 'npm install -g oxmgr'
+			command: 'npm install -g oxmgr',
+			hint: 'Linux, macOS and Windows; downloads the prebuilt binary'
 		},
 		{
 			id: 'brew',
 			label: 'Homebrew',
-			command: 'brew tap empellio/homebrew-tap && brew install oxmgr'
+			command: 'brew tap empellio/homebrew-tap\nbrew install oxmgr',
+			hint: 'macOS and Linux'
 		},
 		{
-			id: 'choco',
-			label: 'Chocolatey',
-			command: 'choco install oxmgr -y'
+			id: 'scoop',
+			label: 'Scoop',
+			command: 'scoop bucket add oxmgr https://github.com/empellio/scoop-bucket\nscoop install oxmgr/oxmgr',
+			hint: 'Windows'
 		},
 		{
 			id: 'apt',
 			label: 'APT',
-			command: `echo "deb [trusted=yes] https://vladimir-urik.github.io/OxMgr/apt stable main" \\\n  | sudo tee /etc/apt/sources.list.d/oxmgr.list\nsudo apt update && sudo apt install oxmgr`,
-			hint: 'Debian / Ubuntu'
+			command: `sudo install -d -m 0755 /etc/apt/keyrings\ncurl -fsSL https://vladimir-urik.github.io/OxMgr/apt/keyrings/oxmgr-archive-keyring.gpg \\\n  | sudo tee /etc/apt/keyrings/oxmgr-archive-keyring.gpg >/dev/null\necho "deb [signed-by=/etc/apt/keyrings/oxmgr-archive-keyring.gpg] https://vladimir-urik.github.io/OxMgr/apt stable main" \\\n  | sudo tee /etc/apt/sources.list.d/oxmgr.list\nsudo apt update && sudo apt install oxmgr`,
+			hint: 'Debian / Ubuntu, signed repository'
+		},
+		{
+			id: 'aur',
+			label: 'AUR',
+			command: 'yay -S oxmgr-bin',
+			hint: 'Arch Linux'
+		},
+		{
+			id: 'nix',
+			label: 'Nix',
+			command: 'nix profile install github:Vladimir-Urik/OxMgr',
+			hint: 'or try it without installing: nix run github:Vladimir-Urik/OxMgr'
 		},
 		{
 			id: 'source',
 			label: 'Source',
-			command: 'git clone https://github.com/Vladimir-Urik/OxMgr.git && cd OxMgr && cargo build --release',
-			hint: 'Requires Rust toolchain'
+			command: 'git clone https://github.com/Vladimir-Urik/OxMgr.git\ncd OxMgr && cargo build --release',
+			hint: 'Requires the Rust toolchain'
 		}
 	];
 

@@ -1,10 +1,23 @@
 <script lang="ts">
 	import '../app.css';
 	import Nav from '$lib/components/Nav.svelte';
+	import { page } from '$app/stores';
 	import type { LayoutData } from './$types';
 
 	export let data: LayoutData;
+
+	// Pages that set their own share image; every other page gets the default one.
+	const OWN_IMAGE = new Set(['/', '/blog/[slug]']);
+	$: defaultImage = !OWN_IMAGE.has($page.route.id ?? '');
 </script>
+
+<svelte:head>
+	{#if defaultImage}
+		<meta property="og:image" content="https://oxmgr.empellio.com/og-image.png" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="https://oxmgr.empellio.com/og-image.png" />
+	{/if}
+</svelte:head>
 
 <Nav version={data.latestVersion} />
 <main>
@@ -36,6 +49,17 @@
 				<span class="border border-zinc-700 text-zinc-400 px-2 py-0.5 text-xs rounded font-mono">MIT License</span>
 			</div>
 		</div>
+		<p class="text-sm text-zinc-500 mt-6 max-w-2xl leading-relaxed">
+			Oxmgr is an open source process manager written in Rust and a faster, lighter alternative to PM2, with a
+			built-in web dashboard, scheduled jobs and crash notifications.
+		</p>
+		<p class="text-xs text-zinc-600 mt-4 flex flex-wrap gap-x-4 gap-y-1">
+			<a href="/blog" class="hover:text-zinc-300 transition-colors">Blog</a>
+			<a href="/rss.xml" class="hover:text-zinc-300 transition-colors">RSS</a>
+			<a href="/llms.txt" class="hover:text-zinc-300 transition-colors">llms.txt</a>
+			<a href="/llms-full.txt" class="hover:text-zinc-300 transition-colors">llms-full.txt</a>
+			<a href="/sitemap.xml" class="hover:text-zinc-300 transition-colors">Sitemap</a>
+		</p>
 		<p class="text-xs text-zinc-600 mt-5 sm:mt-4">
 			Built by <a
 				href="https://github.com/Vladimir-Urik"

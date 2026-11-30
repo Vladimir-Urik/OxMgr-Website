@@ -18,9 +18,11 @@ export const load = async () => {
 	const posts = Object.entries(modules)
 		.map(([path, module]) => {
 			const slug = path.split('/').pop()?.replace('.md', '') ?? '';
-			return { slug, ...module.metadata };
+			return { slug, ...module.metadata, scheduled: new Date(module.metadata.date) > today };
 		})
-		.filter((post) => new Date(post.date) <= today);
+		// `npm run dev` also lists scheduled posts so they can be reviewed; production
+		// builds only show a post from its publish date.
+		.filter((post) => import.meta.env.DEV || !post.scheduled);
 
 	posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

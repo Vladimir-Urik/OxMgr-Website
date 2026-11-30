@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { pickVersion, SITE_VERSION } from '$lib/version';
 
 export const prerender = false;
 
@@ -124,7 +125,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	let rows = FALLBACK_ROWS;
 	let fromGitHub = false;
 	let generatedAt = '';
-	let latestVersion = '0.5.0';
+	let latestVersion = SITE_VERSION;
 
 	const [benchResult, releaseResult] = await Promise.allSettled([
 		fetch('https://raw.githubusercontent.com/Vladimir-Urik/OxMgr/refs/heads/master/benchmark.json', {
@@ -155,9 +156,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	if (releaseResult.status === 'fulfilled' && releaseResult.value.ok) {
 		try {
 			const release = await releaseResult.value.json();
-			if (release.tag_name) {
-				latestVersion = release.tag_name.replace(/^v/, '');
-			}
+			latestVersion = pickVersion(release.tag_name);
 		} catch {
 			// use fallback
 		}

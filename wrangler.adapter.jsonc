@@ -1,0 +1,13 @@
+// Read only by @sveltejs/adapter-cloudflare (svelte.config.js): it writes the
+// SvelteKit worker to "main". The deployed entry is worker/index.js, which wraps
+// that worker and adds the cron handler; see wrangler.jsonc.
+{
+  "name": "oxmgr-website",
+  "compatibility_date": "2026-03-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./.svelte-kit/cloudflare/_worker.js",
+  "assets": {
+    "directory": "./.svelte-kit/cloudflare",
+    "binding": "ASSETS"
+  }
+}

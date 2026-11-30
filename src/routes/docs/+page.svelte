@@ -52,7 +52,7 @@ PYTHONUNBUFFERED = "1"`;
 		<p class="doc-step-label">1 — Install</p>
 		<CodeBlock code="npm install -g oxmgr" language="bash" />
 		<p class="text-xs text-zinc-600 font-mono mt-2">
-			More install methods: <a href="/docs/installation" class="text-zinc-500 hover:text-white underline underline-offset-2">Homebrew, APT, Chocolatey, Scoop, AUR, source</a>
+			More install methods: <a href="/docs/installation" class="text-zinc-500 hover:text-white underline underline-offset-2">Homebrew, Scoop, APT, AUR, Nix, source</a>
 		</p>
 	</div>
 
@@ -92,9 +92,12 @@ PYTHONUNBUFFERED = "1"`;
 <!-- Section nav -->
 <div class="mt-16 pt-8 border-t border-zinc-800 grid sm:grid-cols-2 gap-4">
 	{#each [
-		{ href: '/docs/installation', title: 'Installation', desc: 'All install methods: npm, Homebrew, APT, Chocolatey, AUR, source' },
+		{ href: '/docs/installation', title: 'Installation', desc: 'All install methods: npm, Homebrew, Scoop, APT, AUR, Nix, source' },
 		{ href: '/docs/cli-reference', title: 'CLI Reference', desc: 'All commands, flags, and keyboard shortcuts' },
 		{ href: '/docs/configuration', title: 'oxfile.toml', desc: 'Full field reference, profiles, clustering, file watch' },
+		{ href: '/docs/web-dashboard', title: 'Web Dashboard', desc: 'Live status, logs, process history, job runs and alerts in the browser' },
+		{ href: '/docs/scheduled-jobs', title: 'Scheduled Jobs', desc: 'Cron jobs with run history, overlap protection and failure alerts' },
+		{ href: '/docs/notifications', title: 'Notifications', desc: 'Crash and job alerts to Slack, Discord, Telegram, ntfy and webhooks' },
 		{ href: '/docs/health-checks', title: 'Health Checks', desc: 'Command-based health checks and readiness gating' },
 		{ href: '/docs/resource-limits', title: 'Resource Limits', desc: 'Memory, CPU limits, and cgroup enforcement' },
 		{ href: '/docs/system-services', title: 'System Services', desc: 'Install Oxmgr as a system service on any platform' },

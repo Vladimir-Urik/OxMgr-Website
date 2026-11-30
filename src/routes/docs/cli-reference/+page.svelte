@@ -39,6 +39,8 @@
 						{ cmd: 'oxmgr status <name>', alias: '', desc: 'Detailed process info including restart policy, limits, log paths' },
 						{ cmd: 'oxmgr logs <name> [-f] [--lines <n>]', alias: 'log', desc: 'Stream or show logs. oxmgr logs all prints recent logs for every process.' },
 						{ cmd: 'oxmgr ui [--interval-ms <n>]', alias: '', desc: 'Interactive terminal UI with keyboard + mouse' },
+						{ cmd: 'oxmgr ui web [--no-open]', alias: '', desc: 'Open the web dashboard (daemon started with OXMGR_DASHBOARD=1). --no-open only prints the URL.' },
+						{ cmd: 'oxmgr events [-p <name>] [-f <pattern>] [--json]', alias: '', desc: 'Stream live lifecycle, log, health and job events from the daemon (Unix).' },
 						{ cmd: 'oxmgr runtime <config> [--env <profile>] [--only a,b]', alias: '', desc: 'Foreground/container mode — no daemon, runs processes and forwards logs to stdout/stderr' }
 					] as row}
 						<tr class="border-b border-zinc-800/60 last:border-0 hover:bg-zinc-800/20">
@@ -67,8 +69,8 @@
 				<tbody>
 					{#each [
 						{ cmd: 'oxmgr start "<cmd>" --name <n>', alias: '', desc: 'Start a process. See start options below.' },
-						{ cmd: 'oxmgr stop <name|config>', alias: '', desc: 'Stop a running process. stop all stops every managed process.' },
-						{ cmd: 'oxmgr restart <name|config>', alias: 'rs', desc: 'Restart a process (resets crash-loop counter). restart all restarts all.' },
+						{ cmd: 'oxmgr stop <name|config>', alias: '', desc: 'Stop a running process. stop all stops every managed process. On a scheduled job: pause the schedule.' },
+						{ cmd: 'oxmgr restart <name|config>', alias: 'rs', desc: 'Restart a process (resets crash-loop counter). restart all restarts all. On a scheduled job: run it now.' },
 						{ cmd: 'oxmgr reload <name>', alias: '', desc: 'Graceful reload (zero-downtime where supported)' },
 						{ cmd: 'oxmgr pull [name]', alias: '', desc: 'Git pull + reload/restart only if commit changed. Without target pulls all git-tracked.' },
 						{ cmd: 'oxmgr delete <name|config>', alias: 'rm', desc: 'Stop and remove from daemon state. delete all removes all.' }
@@ -129,7 +131,8 @@
 						{ flag: '--pre-reload-cmd <cmd>', def: '', desc: 'Command run before reload. Reload aborts if this fails.' },
 						{ flag: '--reuse-port', def: 'false', desc: 'Best-effort SO_REUSEPORT hint (macOS/Linux only)' },
 						{ flag: '--log-date-format <fmt>', def: '', desc: 'Prefix each log line with a timestamp (e.g. "%Y-%m-%d %H:%M:%S")' },
-						{ flag: '--cron-restart <expr>', def: '', desc: '6-field cron expression for scheduled restarts (e.g. "0 0 2 * * *" = daily at 2 AM)' }
+						{ flag: '--cron-restart <expr>', def: '', desc: 'Cron expression for scheduled restarts, five fields or six with seconds, in UTC (e.g. "0 2 * * *")' },
+						{ flag: '--schedule <expr>', def: '', desc: 'Run as a scheduled job: start at each occurrence, run to completion. In UTC (e.g. "0 3 * * *")' }
 					] as row}
 						<tr class="border-b border-zinc-800/60 last:border-0 hover:bg-zinc-800/20">
 							<td class="px-4 py-3 font-mono text-rust text-xs whitespace-nowrap">{row.flag}</td>
@@ -203,7 +206,9 @@
 						{ cmd: 'oxmgr service status [--system <...>]', desc: 'Show system service status.' },
 						{ cmd: 'oxmgr service uninstall [--system <...>]', desc: 'Remove system service registration.' },
 						{ cmd: 'oxmgr daemon run', desc: 'Start the Oxmgr daemon process.' },
-						{ cmd: 'oxmgr daemon stop', desc: 'Stop the running daemon.' }
+						{ cmd: 'oxmgr daemon stop', desc: 'Stop the running daemon. After upgrading to 0.7, run it once to stop a daemon from an older release.' },
+						{ cmd: 'oxmgr notify list', desc: 'Show the notification channels from notify.toml and which events they receive.' },
+						{ cmd: 'oxmgr notify test [--channel <name>] [--event <kind>]', desc: 'Send a sample notification (crashed by default) to every channel or one.' }
 					] as row}
 						<tr class="border-b border-zinc-800/60 last:border-0 hover:bg-zinc-800/20">
 							<td class="px-4 py-3 font-mono text-zinc-200 text-xs align-top whitespace-nowrap pr-6">{row.cmd}</td>

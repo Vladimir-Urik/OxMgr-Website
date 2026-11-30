@@ -1,32 +1,33 @@
 {
-  "name": "oxmgr-website",
-  "version": "0.0.1",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite dev",
-    "build": "svelte-kit sync && vite build",
-    "preview": "vite preview",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:pages": "npm run build && wrangler pages deploy .svelte-kit/cloudflare"
-  },
-  "devDependencies": {
-    "@sveltejs/adapter-cloudflare": "^7.2.8",
-    "@sveltejs/kit": "^2.5.0",
-    "@sveltejs/vite-plugin-svelte": "^4.0.4",
-    "@tailwindcss/typography": "^0.5.19",
-    "autoprefixer": "^10.4.20",
-    "highlight.js": "^11.9.0",
-    "mdsvex": "^0.12.7",
-    "postcss": "^8.4.41",
-    "svelte": "^5.53.6",
-    "svelte-check": "^3.8.4",
-    "tailwindcss": "^3.4.10",
-    "tslib": "^2.6.3",
-    "typescript": "^5.5.4",
-    "vite": "^5.4.0",
-    "wrangler": "^4.69.0"
-  }
+	"name": "oxmgr-website",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "svelte-kit sync && vite build",
+		"preview": "vite preview",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"deploy": "npm run build && wrangler deploy",
+		"deploy:pages": "npm run build && wrangler pages deploy .svelte-kit/cloudflare",
+		"indexnow": "node scripts/indexnow.mjs"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-cloudflare": "^7.2.8",
+		"@sveltejs/kit": "^2.5.0",
+		"@sveltejs/vite-plugin-svelte": "^4.0.4",
+		"@tailwindcss/typography": "^0.5.19",
+		"autoprefixer": "^10.4.20",
+		"highlight.js": "^11.9.0",
+		"mdsvex": "^0.12.7",
+		"postcss": "^8.4.41",
+		"svelte": "^5.53.6",
+		"svelte-check": "^3.8.4",
+		"tailwindcss": "^3.4.10",
+		"tslib": "^2.6.3",
+		"typescript": "^5.5.4",
+		"vite": "^5.4.0",
+		"wrangler": "^4.69.0"
+	}
 }

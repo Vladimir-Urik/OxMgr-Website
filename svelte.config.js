@@ -13,7 +13,9 @@ const config = {
 		})
 	],
 	kit: {
-		adapter: adapter(),
+		// The adapter reads its own config so the build output does not replace
+		// worker/index.js, the deployed entry with the IndexNow cron (wrangler.jsonc).
+		adapter: adapter({ config: 'wrangler.adapter.jsonc' }),
 		prerender: {
 			handleHttpError: ({ path, referrer, message }) => {
 				// Ignore missing assets (og-image, etc.) — not critical for prerender

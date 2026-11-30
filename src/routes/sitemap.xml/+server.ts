@@ -21,7 +21,8 @@ export const GET: RequestHandler = async () => {
 	const posts = Object.entries(modules)
 		.map(([path, module]) => ({
 			slug: path.split('/').pop()?.replace('.md', '') ?? '',
-			date: module.metadata?.date ?? ''
+			// Frontmatter dates arrive as strings or Date objects; keep YYYY-MM-DD.
+			date: module.metadata?.date ? new Date(module.metadata.date).toISOString().slice(0, 10) : ''
 		}))
 		.filter((post) => !post.date || new Date(post.date) <= today);
 
@@ -34,6 +35,9 @@ export const GET: RequestHandler = async () => {
 		{ url: '/docs/installation', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/cli-reference', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/configuration', priority: '0.8', changefreq: 'weekly' },
+		{ url: '/docs/web-dashboard', priority: '0.8', changefreq: 'weekly' },
+		{ url: '/docs/scheduled-jobs', priority: '0.8', changefreq: 'weekly' },
+		{ url: '/docs/notifications', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/health-checks', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/resource-limits', priority: '0.7', changefreq: 'weekly' },
 		{ url: '/docs/system-services', priority: '0.7', changefreq: 'weekly' },
