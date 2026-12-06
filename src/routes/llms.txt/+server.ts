@@ -1,6 +1,7 @@
 import type { RequestHandler } from './$types';
 import { publishedPosts, SITE_URL } from '$lib/server/posts';
 import { SITE_VERSION } from '$lib/version';
+import { sdkPages, CRATE_URL, DOCS_RS_URL } from '$lib/sdk';
 
 export const prerender = false;
 
@@ -37,6 +38,12 @@ Key facts:
 ## Docs
 
 ${docs.map(([title, path, desc]) => `- [${title}](${SITE_URL}${path}): ${desc}`).join('\n')}
+
+## Rust SDK
+
+The \`oxmgr-sdk\` crate (${CRATE_URL}, API reference ${DOCS_RS_URL}) is the typed, async Rust client for the daemon: every command, the live event stream and the HTTP API.
+
+${sdkPages.map((page) => `- [${page.label}](${SITE_URL}${page.href}): ${page.desc}`).join('\n')}
 
 ## Blog
 

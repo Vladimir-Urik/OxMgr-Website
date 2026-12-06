@@ -26,7 +26,14 @@
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/benchmark', label: 'Benchmarks' },
 		{ href: '/docs', label: 'Docs' },
+		{ href: '/sdk', label: 'SDK' },
 	];
+
+	// Section links stay active on their sub-pages (/docs/..., /sdk/...).
+	function isActive(href: string, pathname: string): boolean {
+		if (href.includes('#')) return false;
+		return pathname === href || pathname.startsWith(href + '/');
+	}
 </script>
 
 <nav
@@ -64,12 +71,12 @@
 				<a
 					href={link.href}
 					class="relative px-3.5 py-2 text-sm font-medium transition-colors duration-150
-					       {$page.url.pathname === link.href
+					       {isActive(link.href, $page.url.pathname)
 						? 'text-white'
 						: 'text-zinc-500 hover:text-zinc-200'}"
 				>
 					{link.label}
-					{#if $page.url.pathname === link.href}
+					{#if isActive(link.href, $page.url.pathname)}
 						<span
 							class="absolute inset-x-3.5 -bottom-px h-px rounded-full"
 							style="background: #E8572A;"
@@ -155,13 +162,13 @@
 					on:click={close}
 					class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded
 					       transition-colors duration-150
-					       {$page.url.pathname === link.href
+					       {isActive(link.href, $page.url.pathname)
 						? 'text-white'
 						: 'text-zinc-400 hover:text-white hover:bg-zinc-800/40'}"
 				>
 					<span
 						class="w-1 h-1 rounded-full shrink-0 transition-colors
-						       {$page.url.pathname === link.href ? 'bg-[#E8572A]' : 'bg-zinc-700'}"
+						       {isActive(link.href, $page.url.pathname) ? 'bg-[#E8572A]' : 'bg-zinc-700'}"
 					></span>
 					{link.label}
 				</a>

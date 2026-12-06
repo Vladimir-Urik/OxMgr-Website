@@ -15,17 +15,19 @@
 	onMount(async () => {
 		if (!browser) return;
 		try {
-			const [{ default: hljs }, { default: bash }, { default: json }, { default: ini }] =
+			const [{ default: hljs }, { default: bash }, { default: json }, { default: ini }, { default: rust }] =
 				await Promise.all([
 					import('highlight.js/lib/core'),
 					import('highlight.js/lib/languages/bash'),
 					import('highlight.js/lib/languages/json'),
-					import('highlight.js/lib/languages/ini')
+					import('highlight.js/lib/languages/ini'),
+					import('highlight.js/lib/languages/rust')
 				]);
 
 			if (!hljs.getLanguage('bash')) hljs.registerLanguage('bash', bash);
 			if (!hljs.getLanguage('json')) hljs.registerLanguage('json', json);
 			if (!hljs.getLanguage('ini')) hljs.registerLanguage('ini', ini);
+			if (!hljs.getLanguage('rust')) hljs.registerLanguage('rust', rust);
 
 			const useLang = hljs.getLanguage(lang) ? lang : 'plaintext';
 			highlighted = hljs.highlight(code, { language: useLang }).value;

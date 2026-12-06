@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { sdkPages } from '$lib/sdk';
 
 // Must NOT be prerendered — today's date must be evaluated at request time,
 // not at build time, so posts become visible in the sitemap on their publish date.
@@ -44,6 +45,7 @@ export const GET: RequestHandler = async () => {
 		{ url: '/docs/git-webhooks', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/pm2-migration', priority: '0.8', changefreq: 'weekly' },
 		{ url: '/docs/environment-variables', priority: '0.7', changefreq: 'weekly' },
+		...sdkPages.map((page) => ({ url: page.href, priority: page.href === '/sdk' ? '0.8' : '0.7', changefreq: 'weekly' })),
 		{ url: '/benchmark', priority: '0.7', changefreq: 'monthly' }
 	];
 
